@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageOptimizer</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/clean.css">
+
+    <!-- Image Compression Library -->
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <div id="root"></div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+
+    <!-- Quality Analysis Modal -->
+    <div class="modal fade" id="qualityAnalysisModal" tabindex="-1" aria-labelledby="qualityAnalysisModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content" style="background-color: #f8f9fa;">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold" id="qualityAnalysisModalLabel">Quality Analysis</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <div class="row g-0 h-100">
+              <!-- Split View Panel -->
+              <div class="col-lg-8 d-flex flex-column" style="background-color: #ffffff;">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                  <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="viewMode" id="splitView" value="split" checked>
+                    <label class="btn btn-outline-primary btn-sm" for="splitView">Split View</label>
+                    <input type="radio" class="btn-check" name="viewMode" id="originalView" value="original">
+                    <label class="btn btn-outline-primary btn-sm" for="originalView">Original</label>
+                    <input type="radio" class="btn-check" name="viewMode" id="compressedView" value="compressed">
+                    <label class="btn btn-outline-primary btn-sm" for="compressedView">Compressed</label>
+                  </div>
+                  <div class="btn-group" role="group">
+                    <button class="btn btn-outline-secondary btn-sm" id="zoomOut" title="Zoom Out">
+                      <i class="bi bi-zoom-out"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" id="zoomReset" title="Reset Zoom">
+                      <span id="zoomLevel">100%</span>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" id="zoomIn" title="Zoom In">
+                      <i class="bi bi-zoom-in"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- Image Comparison Area -->
+                <div class="flex-grow-1 d-flex align-items-center justify-content-center position-relative overflow-hidden" style="min-height: 400px;">
+                  <div class="split-view-container position-relative w-100 h-100">
+                    <img id="originalImage" class="img-fluid w-100 h-100 position-absolute top-0 start-0" style="z-index: 1; object-fit: contain;" src="#" alt="Original">
+                    <img id="compressedImage" class="img-fluid w-100 h-100 position-absolute top-0 start-0" style="z-index: 2; object-fit: contain; clip-path: inset(0 50% 0 0);" src="#" alt="Compressed">
+                    <div id="splitSlider" class="split-slider position-absolute top-0 bottom-0" style="left: 50%; z-index: 3;"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- Metrics/Details Panel -->
+              <div class="col-lg-4 d-flex flex-column justify-content-between p-4" style="background-color: #ffffff; border-left: 1px solid #dee2e6;">
+                <div>
+                  <h6 class="fw-bold mb-3 text-primary">Quality Analysis</h6>
+                  <h6 class="fw-bold mb-3" id="modalFileName">Image.jpg</h6>
+
+                  <div class="mb-4">
+                    <h6 class="fw-semibold mb-3">File Size</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Original</span>
+                      <span id="modalOriginalSize" class="fw-bold">0 KB</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Compressed</span>
+                      <span id="modalCompressedSize" class="fw-bold text-success">0 KB</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Size Reduction</span>
+                      <span id="modalSizeReduction" class="fw-bold text-success">-0%</span>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <h6 class="fw-semibold mb-3">Image Details</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Original Format</span>
+                      <span id="modalOriginalFormat" class="fw-bold text-primary">JPEG</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Output Format</span>
+                      <span id="modalOutputFormat" class="fw-bold text-success">WEBP/JPEG</span>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <h6 class="fw-semibold mb-3">Quality Metrics</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>SSIM Score</span>
+                      <div class="text-end">
+                        <span id="modalSsim" class="fw-bold text-primary">95.0%</span>
+                        <div><small class="text-muted">Structural Similarity</small></div>
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>PSNR</span>
+                      <div class="text-end">
+                        <span id="modalPsnr" class="fw-bold text-success">35.0 dB</span>
+                        <div><small class="text-muted">Peak Signal-to-Noise</small></div>
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Quality Level</span>
+                      <div class="text-end">
+                        <span id="modalQualityLevel" class="fw-bold" style="color: #8b5cf6;">80%</span>
+                        <div><small class="text-muted">Compression Setting</small></div>
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Compression Ratio</span>
+                      <div class="text-end">
+                        <span id="modalCompressionRatio" class="fw-bold" style="color: #f59e0b;">2.0:1</span>
+                        <div><small class="text-muted">Size Efficiency</small></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-grid gap-2">
+                  <button type="button" class="btn btn-success btn-lg" id="downloadCompressedBtn">
+                    <i class="bi bi-download me-2"></i>Download Compressed
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Close Analysis
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>
